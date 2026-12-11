@@ -59,7 +59,8 @@ def derive_lines(exp, enroll, gap_days=None, enrollment_aware=True):
         # True if the person was enrolled in claims for the whole gap, so missing fills are real stops.
         return any(s <= a and b <= e for s, e in spans.get(pk, []))
 
-    for pk, g in exp[exp.line_eligible].sort_values("exposure_date").groupby("person_key"):
+    eligible = exp[exp.line_eligible].sort_values(["person_key", "exposure_date", "drug_name"], kind="mergesort")
+    for pk, g in eligible.groupby("person_key"):
         g = g.reset_index(drop=True)
         i, line = 0, 0
         while i < len(g):
@@ -69,15 +70,22 @@ def derive_lines(exp, enroll, gap_days=None, enrollment_aware=True):
             regimen = set(window.drug_name)
             last_end = start
             j = i
+            # Walk forward one date at a time. If anything on a date starts a new line (a new drug after the regimen
+            # window, or a restart after an observable gap), the whole date belongs to the next line, so no fill
+            # on that date extends this line. Deciding per date makes the result independent of row order.
             while j < len(g):
-                r = g.iloc[j]
-                new_drug = r.drug_name not in regimen and r.exposure_date > start + timedelta(days=REGIMEN_WINDOW_DAYS)
-                gap = (r.exposure_date - last_end).days > (gap_days or RETREATMENT_GAP_DAYS) and \
-                    (observable(pk, last_end, r.exposure_date) if enrollment_aware else True)
+                day_date = g.exposure_date[j]
+                k = j
+                while k < len(g) and g.exposure_date[k] == day_date:
+                    k += 1
+                day = g.iloc[j:k]
+                new_drug = day_date > start + timedelta(days=REGIMEN_WINDOW_DAYS) and not set(day.drug_name) <= regimen
+                gap = (day_date - last_end).days > (gap_days or RETREATMENT_GAP_DAYS) and \
+                    (observable(pk, last_end, day_date) if enrollment_aware else True)
                 if new_drug or gap:
                     break
-                last_end = max(last_end, r.exposure_date + timedelta(days=int(r.days_covered)))
-                j += 1
+                last_end = max(last_end, max(t + timedelta(days=int(d)) for t, d in zip(day.exposure_date, day.days_covered)))
+                j = k
             out.append(dict(person_key=pk, line=line, regimen=name_regimen(regimen), start_date=start.date(),
                             end_date=last_end.date(), drugs=", ".join(sorted(regimen))))
             i = j
