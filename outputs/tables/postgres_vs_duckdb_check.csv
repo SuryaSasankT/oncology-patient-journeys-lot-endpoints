@@ -1,0 +1,3 @@
+check,rows_postgres,rows_duckdb,rows_in_only_one,values_differing
+Lines of therapy,2181,2181,0,0
+"Endpoints (OS, rwPFS, TTNT, duration)",1484,1484,0,0

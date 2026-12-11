@@ -1,0 +1,9 @@
+omop_table,rows
+person,1500
+observation_period,1500
+condition_occurrence,1690
+measurement,1360
+drug_exposure,45669
+death,414
+episode,2181
+episode_event,45669

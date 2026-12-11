@@ -1,0 +1,6 @@
+check,failures
+drug exposures outside the person's observation period,0
+deaths before the person's first observation,0
+episodes with no linked drug exposure,0
+drug exposures linked to more than one line of therapy,0
+people with no observation period,0

@@ -5,3 +5,5 @@ outputs/report.html
 outputs/*.duckdb
 __pycache__/
 *.pyc
+outputs/tables/endpoints.csv
+outputs/tables/derived_lines_of_therapy.csv
