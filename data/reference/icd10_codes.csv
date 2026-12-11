@@ -1,0 +1,6 @@
+cancer,icd10cm,description
+DLBCL,C83.30,"Diffuse large B-cell lymphoma, unspecified site"
+CLL,C91.10,Chronic lymphocytic leukemia of B-cell type not having achieved remission
+Breast,C50.911,"Malignant neoplasm of unspecified site of right female breast"
+Breast,C50.912,"Malignant neoplasm of unspecified site of left female breast"
+Metastasis,C79.51,Secondary malignant neoplasm of bone

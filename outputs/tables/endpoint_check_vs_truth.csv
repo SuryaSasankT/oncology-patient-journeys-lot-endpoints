@@ -1,0 +1,10 @@
+cancer,endpoint,derived_median_months,true_median_months,derived_events,true_events
+DLBCL,Overall survival,,,137,152
+DLBCL,Real-world PFS,,,169,181
+DLBCL,Time to next treatment or death,,,177,181
+CLL,Overall survival,,,81,92
+CLL,Real-world PFS,,,133,147
+CLL,Time to next treatment or death,44.25462012320329,42.940451745379875,211,219
+Breast,Overall survival,65.37987679671458,58.57905544147844,157,176
+Breast,Real-world PFS,45.700205338809035,42.119096509240244,243,256
+Breast,Time to next treatment or death,43.794661190965094,43.07186858316222,248,256

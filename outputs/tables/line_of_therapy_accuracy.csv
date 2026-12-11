@@ -1,0 +1,4 @@
+line,true_lines,derived_lines,matched,sensitivity,ppv,regimen_agreement,median_start_error_days
+1,1484,1484,1484,1.0,1.0,0.9986522911051213,0.0
+2,500,499,499,0.998,1.0,0.9979959919839679,0.0
+3,173,169,169,0.976878612716763,1.0,1.0,0.0

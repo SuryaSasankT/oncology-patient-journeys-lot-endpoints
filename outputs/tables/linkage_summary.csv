@@ -1,0 +1,11 @@
+step,count
+EHR patient records,1570
+EHR persons after deduplication,1500
+True people,1500
+Claims members,1217
+Members linked to an EHR person,1217
+  linked by exact match,1116
+  linked by fuzzy name,76
+  linked by near birth date,25
+False merges (two people under one key),0
+True people split across keys,0

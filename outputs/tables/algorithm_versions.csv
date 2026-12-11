@@ -1,0 +1,4 @@
+algorithm,line2_sensitivity,line2_ppv,line3_ppv,false_line2
+v1: new line after any 180-day gap,0.998,0.819376026272578,0.6954732510288066,110
+v2: new line after any 365-day gap,0.998,0.8990990990990991,0.9184782608695652,56
+v3 (final): 180-day gap counts only while enrolled in claims,0.998,1.0,1.0,0

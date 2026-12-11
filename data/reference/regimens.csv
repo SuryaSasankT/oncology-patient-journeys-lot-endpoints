@@ -1,0 +1,20 @@
+cancer,line,regimen,drug_name,route,hcpcs,schedule
+DLBCL,1,R-CHOP,rituximab,Infusion,J9312,6 cycles every 21 days
+DLBCL,1,R-CHOP,cyclophosphamide,Infusion,J9070,6 cycles every 21 days
+DLBCL,1,R-CHOP,doxorubicin,Infusion,J9000,6 cycles every 21 days
+DLBCL,1,R-CHOP,vincristine,Infusion,J9370,6 cycles every 21 days
+DLBCL,1,R-CHOP,prednisone,Oral,,5 days each cycle
+DLBCL,2,Pola-BR,polatuzumab vedotin,Infusion,J9309,6 cycles every 21 days
+DLBCL,2,Pola-BR,bendamustine,Infusion,J9034,6 cycles every 21 days
+DLBCL,2,Pola-BR,rituximab,Infusion,J9312,6 cycles every 21 days
+DLBCL,2,CAR-T,axicabtagene ciloleucel,Infusion,Q2041,single infusion
+CLL,1,BTK inhibitor,ibrutinib,Oral,,daily until progression or intolerance
+CLL,1,BTK inhibitor,acalabrutinib,Oral,,daily until progression or intolerance
+CLL,1,BTK inhibitor,zanubrutinib,Oral,,daily until progression or intolerance
+CLL,2,Venetoclax-obinutuzumab,venetoclax,Oral,,daily for 12 months
+CLL,2,Venetoclax-obinutuzumab,obinutuzumab,Infusion,J9301,6 cycles every 28 days
+Breast,1,Letrozole (early stage),letrozole,Oral,,daily for 5 years
+Breast,1,Letrozole-palbociclib (metastatic),letrozole,Oral,,daily until progression
+Breast,1,Letrozole-palbociclib (metastatic),palbociclib,Oral,,21 of 28 days until progression
+Breast,2,Fulvestrant,fulvestrant,Injection,J9395,monthly until progression
+Breast,3,Capecitabine,capecitabine,Oral,,14 of 21 days until progression
