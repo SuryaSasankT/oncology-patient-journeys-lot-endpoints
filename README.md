@@ -30,6 +30,7 @@ Real-world oncology data products are built by linking EHR and claims data, deri
    - Drugs started within 28 days of a line start form the regimen.
    - A new drug after that window starts a new line.
    - A treatment restart after a gap of more than 180 days starts a new line, but only if the patient was enrolled in claims during the gap.
+   - The rules are checked one date at a time, so a new regimen that shares a drug with the old one (Pola-BR and R-CHOP both use rituximab) starts cleanly on its first day, whatever order the rows arrive in.
 4. **Endpoints** (`sql/02_endpoints.sql`): OS, rwPFS, TTNT, and treatment duration from the line 1 start date. Patients are censored at last activity or the September 30, 2024 data cutoff.
 5. **Validation:** derived lines, regimens, start dates, and endpoint medians are compared against the true journeys.
 
@@ -46,6 +47,24 @@ Real-world oncology data products are built by linking EHR and claims data, deri
 - With the final algorithm, derived TTNT medians match the truth (CLL 44.3 vs. 42.9 months, breast 43.8 vs. 43.1).
 - Some true deaths appear in only one source, and some in neither. Missed deaths push derived median overall survival in breast cancer above the true value, a known bias in real-world survival.
 
+## PostgreSQL and OMOP version (`postgres/`)
+The same pipeline on PostgreSQL, with the linked data mapped to the OMOP Common Data Model, the standard model for real-world evidence research.
+
+| File | What it does |
+|---|---|
+| `postgres/01_schema.sql` | Typed source schemas (`ehr`, `claims`, `ref`, `linkage`) with primary keys, foreign keys, check constraints, and indexes |
+| `postgres/02_exposures.sql` | Exposures, person facts, and enrollment, ported from DuckDB SQL (array aggregation instead of `ARG_MIN`, PostgreSQL date arithmetic) |
+| `postgres/03_endpoints.sql` | OS, rwPFS, TTNT, and treatment duration |
+| `postgres/04_omop.sql` | OMOP CDM v5.4 tables: PERSON, OBSERVATION_PERIOD, CONDITION_OCCURRENCE, MEASUREMENT (stage), DRUG_EXPOSURE, DEATH, and the oncology EPISODE and EPISODE_EVENT tables (one episode per line of therapy) |
+| `postgres/run_postgres.py` | Loads the extracts with `COPY`, runs the SQL, derives lines of therapy with the same Python algorithm, then checks the results |
+
+**Checks** (`outputs/tables/postgres_vs_duckdb_check.csv`, `omop_quality_checks.csv`)
+- All 2,181 lines of therapy and all 1,484 endpoint rows match the DuckDB pipeline exactly. Month values agree to 1e-6, because DuckDB rounds that division to 6 decimals.
+- OMOP: 1,500 people, 45,669 drug exposures, 2,181 line-of-therapy episodes. Every exposure falls inside its person's observation period, every episode has drug events, and no exposure belongs to two lines.
+- **Bug found by the port:** PostgreSQL returned rows in a different order than DuckDB, and 17 line-1 end dates changed. The old loop let a fill on a new regimen's first day count toward the old line when the drug was shared (rituximab), so R-CHOP could appear to run until the Pola-BR start. The algorithm now decides one date at a time, and it gives the same lines for any row order. Start dates, regimens, and every published accuracy and endpoint table were unaffected; only treatment-duration end dates changed.
+
+**Concept IDs:** OMOP standard concept IDs come from the OHDSI Athena vocabularies, which require a free account and are not included. Source codes (ICD-10-CM, drug names, regimens) are stored in the `*_source_value` columns with concept ID 0. Gender uses the standard concepts 8507 and 8532. The view `omop.unmapped_source_values` lists the codes to map.
+
 ## Limitations
 - All data are synthetic. Accuracy figures describe this simulation, not a real data source.
 - Real algorithms also handle maintenance therapy, dose holds, clinical trial drugs, and same-class switches for side effects.
@@ -56,6 +75,11 @@ Real-world oncology data products are built by linking EHR and claims data, deri
 pip install duckdb pandas numpy matplotlib lifelines rapidfuzz
 python src/generate_journeys.py
 python src/run_pipeline.py      # runs linkage, SQL, line of therapy, endpoints, validation, report
+
+# PostgreSQL version (PostgreSQL 13 or later; connection from PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE)
+pip install "psycopg[binary]"
+createdb oncology_journeys
+python postgres/run_postgres.py  # loads data, runs SQL, builds OMOP tables, checks against the DuckDB results
 ```
 
 ## Generated files
@@ -64,6 +88,7 @@ Synthetic EHR and claims data, the linkage crosswalk, charts, and `outputs/repor
 ## Credits and references
 - The 28-day regimen window and gap-based rules follow conventions used in published real-world line-of-therapy algorithms, such as rule sets published for oncology EHR cohorts and gap-rule assessments from real-world data providers. The enrollment-aware gap rule and its evaluation are this project's own.
 - Coding systems: ICD-10-CM diagnosis codes and HCPCS drug codes.
+- Data model: OMOP Common Data Model v5.4 (OHDSI), including the oncology EPISODE tables.
 - Endpoints follow common real-world evidence definitions of overall survival, real-world progression-free survival, and time to next treatment.
-- Open-source libraries: DuckDB, pandas, NumPy, lifelines, RapidFuzz, Matplotlib.
+- Open-source libraries and tools: DuckDB, PostgreSQL, psycopg, pandas, NumPy, lifelines, RapidFuzz, Matplotlib.
 - All code, SQL, and text in this repository are original work.
